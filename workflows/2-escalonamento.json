@@ -1,0 +1,376 @@
+{
+  "name": "2. Escalonamento humano",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "protocolo"
+            },
+            {
+              "name": "origem"
+            },
+            {
+              "name": "prioridade"
+            },
+            {
+              "name": "motivo"
+            },
+            {
+              "name": "resumo"
+            },
+            {
+              "name": "contato"
+            },
+            {
+              "name": "sessao"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "e5145997-acf2-4ca0-b258-081e27d3eaf7",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Normaliza a entrada e aplica as regras fixas do escalonamento\nconst e = $input.first().json;\nconst txt = (v) => (v === undefined || v === null) ? '' : String(v).trim();\n\nconst origem = txt(e.origem).toUpperCase() || 'ASSISTENTE';\nconst prioridadeInformada = txt(e.prioridade).toUpperCase();\nconst prioridade = ['URGENTE', 'NORMAL', 'BAIXA'].includes(prioridadeInformada)\n  ? prioridadeInformada\n  : 'NORMAL';\nconst contato = txt(e.contato);\n\n// Sem protocolo (chamada do assistente): gera SEMA-AAAAMMDD-NNNNN pelo ID da execução\nlet protocolo = txt(e.protocolo);\nconst protocoloGerado = protocolo === '';\nif (protocoloGerado) {\n  protocolo = `SEMA-${$now.toFormat('yyyyMMdd')}-${String($execution.id).padStart(5, '0')}`;\n}\n\n// Regra fixa: pedido vindo do assistente só é registrado com contato\nconst podeRegistrar = origem === 'RECEPCAO' || contato !== '';\n\nreturn [{\n  json: {\n    pode_registrar: podeRegistrar,\n    protocolo,\n    protocolo_gerado: protocoloGerado,\n    origem,\n    prioridade,\n    motivo: txt(e.motivo),\n    resumo: txt(e.resumo),\n    contato,\n    sessao: txt(e.sessao),\n    situacao: 'AGUARDANDO ATENDIMENTO',\n    prazo: prioridade === 'URGENTE' ? '2 horas' : '5 dias úteis',\n    criado_em: $now.toISO(),\n  },\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "4b02aa6d-af92-4142-9638-8586a8601212",
+      "name": "Preparar escalonamento"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "6803a015-d29f-4e77-8c01-5ae49bc62f2e",
+              "leftValue": "={{ $json.pode_registrar }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        448,
+        0
+      ],
+      "id": "6900d572-54c7-4704-a5db-70c364a1141c",
+      "name": "Pode registrar?"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "Lya81iKpenOfSM9y",
+          "mode": "list",
+          "cachedResultName": "escalonamentos",
+          "cachedResultUrl": "/projects/pBqHiBR2ri06UOXy/datatables/Lya81iKpenOfSM9y"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "protocolo": "={{ $json.protocolo }}",
+            "origem": "={{ $json.origem }}",
+            "prioridade": "={{ $json.prioridade }}",
+            "motivo": "={{ $json.motivo }}",
+            "resumo": "={{ $json.resumo }}",
+            "contato": "={{ $json.contato }}",
+            "sessao": "={{ $json.sessao }}",
+            "situacao": "={{ $json.situacao }}",
+            "prazo": "={{ $json.prazo }}",
+            "criado_em": "={{ $json.criado_em }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "protocolo",
+              "displayName": "protocolo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "origem",
+              "displayName": "origem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "prioridade",
+              "displayName": "prioridade",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "motivo",
+              "displayName": "motivo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "resumo",
+              "displayName": "resumo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "contato",
+              "displayName": "contato",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "sessao",
+              "displayName": "sessao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "situacao",
+              "displayName": "situacao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "prazo",
+              "displayName": "prazo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "criado_em",
+              "displayName": "criado_em",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        -96
+      ],
+      "id": "52332b3b-a27d-446e-9bb6-749e2a88377b",
+      "name": "Registrar escalonamento"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "98c07bb5-6a1c-439b-950b-8aa4a1e2b010",
+              "name": "registrado",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "a28214e2-3893-455d-bc9f-e1a127546057",
+              "name": "protocolo",
+              "value": "={{ $json.protocolo }}",
+              "type": "string"
+            },
+            {
+              "id": "e802932a-7eae-47e7-86df-2ad0a88445b9",
+              "name": "prazo",
+              "value": "={{ $json.prazo }}",
+              "type": "string"
+            },
+            {
+              "id": "e7052098-7349-491f-9c22-bd7960f64b8e",
+              "name": "situacao",
+              "value": "={{ $json.situacao }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        896,
+        -96
+      ],
+      "id": "f3ae9270-36ff-42db-b7d7-37ab9cd09928",
+      "name": "Retorno"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "9d56040a-90a5-4821-b000-a824dbf694c2",
+              "name": "registrado",
+              "value": false,
+              "type": "boolean"
+            },
+            {
+              "id": "0555144e-9ae4-4142-860d-5f473c960da8",
+              "name": "protocolo",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "50e8bed7-0f6c-46a7-bd8c-f40aef428ece",
+              "name": "mensagem",
+              "value": "Para registrar o encaminhamento à equipe, é preciso informar um contato (e-mail ou telefone).",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        672,
+        96
+      ],
+      "id": "de6ff04d-5781-4d46-9db5-24a41c503a51",
+      "name": "Pedir contato"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Preparar escalonamento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Preparar escalonamento": {
+      "main": [
+        [
+          {
+            "node": "Pode registrar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pode registrar?": {
+      "main": [
+        [
+          {
+            "node": "Registrar escalonamento",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Pedir contato",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Registrar escalonamento": {
+      "main": [
+        [
+          {
+            "node": "Retorno",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "CJMmeGE6Oxrt1rEK",
+    "timezone": "America/Manaus",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "d32bc199-bdc7-4db4-9ad8-04e8652c67e2",
+  "meta": {
+    "instanceId": "96c1eb17226c3127074030786cda0cc6e82676498ce667802041473fcc90a1f2"
+  },
+  "nodeGroups": [],
+  "id": "bxlqFSWHizl5NuV4",
+  "tags": []
+}
