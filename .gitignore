@@ -1,0 +1,35 @@
+# --- Segredos ---
+.env
+*.env
+!.env.example
+
+# --- Python: bytecode e cache ---
+__pycache__/
+*.py[cod]
+*$py.class
+
+# --- Python: ambientes virtuais ---
+.venv/
+venv/
+env/
+ENV/
+
+# --- Python: empacotamento e build ---
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# --- Python: testes, cobertura e ferramentas ---
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# --- Sistema operacional ---
+.DS_Store
+Thumbs.db
