@@ -1,0 +1,131 @@
+{
+  "name": "7. Tratamento de falhas",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "b8abe298-d084-411d-a3f0-005f609dc30b",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "WaS9Jf11KQFOXe1q",
+          "mode": "list",
+          "cachedResultName": "falhas",
+          "cachedResultUrl": "/projects/pBqHiBR2ri06UOXy/datatables/WaS9Jf11KQFOXe1q"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "workflow": "={{ $json.workflow?.name ?? 'desconhecido' }}",
+            "no": "={{ $json.execution?.lastNodeExecuted ?? $json.trigger?.error?.node?.name ?? 'gatilho' }}",
+            "mensagem": "={{ $json.execution?.error?.message ?? $json.trigger?.error?.message ?? 'sem mensagem' }}",
+            "execucao_id": "={{ String($json.execution?.id ?? 'sem execução') }}",
+            "horario": "={{ $now.toISO() }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "workflow",
+              "displayName": "workflow",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "no",
+              "displayName": "no",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "mensagem",
+              "displayName": "mensagem",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "execucao_id",
+              "displayName": "execucao_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "horario",
+              "displayName": "horario",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "fca20bff-31dd-41ea-bc19-e5483ebae33d",
+      "name": "Registrar falha"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Registrar falha",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "timezone": "America/Manaus",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "406b9238-09a9-4a05-84d2-99ca80e07ebe",
+  "meta": {
+    "instanceId": "96c1eb17226c3127074030786cda0cc6e82676498ce667802041473fcc90a1f2"
+  },
+  "nodeGroups": [],
+  "id": "CJMmeGE6Oxrt1rEK",
+  "tags": []
+}
