@@ -12,7 +12,7 @@ Todos os dados e documentos de `exemplos/` são fictícios.
 
 | # | Workflow | Arquivo | Responsável | Situação |
 |---|---|---|---|---|
-| 1 | Recepção de demandas | `workflows/1-recepcao.json` | Ana | Em construção |
+| 1 | Recepção de demandas | `workflows/1-recepcao.json` | Ana | Em construção: entrada e classificação concluídas; falta resposta, revisão e registro |
 | 2 | Escalonamento humano | `workflows/2-escalonamento.json` | Ana | Concluído |
 | 3 | Consulta de protocolo | `workflows/3-consulta.json` | Daniel | Pendente |
 | 4 | Ingestão da base de conhecimento | `workflows/4-ingestao.json` | Daniel | Pendente |
@@ -140,6 +140,39 @@ O enunciado supõe a estrutura do repositório do curso, com o `.env` na raiz do
 - **Situação em `escalonamentos`:** `AGUARDANDO ATENDIMENTO`.
 - **Prazo:** `2 horas` para prioridade URGENTE e `5 dias úteis` para as demais.
 
+### Workflow 1: Recepção de demandas (em construção)
+
+**Entrada, antes de qualquer chamada ao modelo:**
+
+- **Autenticação:** Webhook `POST /webhook/desafio02-demandas` com Header Auth (`X-Chave-Central`). Sem o cabeçalho ou com a chave errada, o n8n responde **403** e o workflow não executa.
+- **Normalização:** os campos do corpo são aparados e convertidos para texto. O `contato` é montado a partir de `email` e `telefone` (`email / telefone`), porque o portal envia os dois separados e a denúncia anônima não traz nenhum.
+- **`recebido_em`:** guarda o horário em que a central recebeu a demanda, e não a data informada pelo portal (que vem em `data_portal` e fica só no fluxo). As datas do acervo são de outubro de 2026; gravá-las faria o relatório das últimas 24 horas não encontrar nada.
+- **Validação:** `id_externo` obrigatório e `texto` com pelo menos **20 caracteres**. Caso contrário, a resposta é **422** com `situacao: RECUSADA`, sem gasto com o modelo. O limite é baixo de propósito: a demanda WHATS-2026-0214 ("boa tarde preciso de ajuda urgente com o documento", 50 caracteres) é válida no gabarito e precisa ser aceita.
+- **Deduplicação:** busca em `demandas` pelo `id_externo` (com *Always Output Data*, para que uma demanda nova não interrompa o fluxo). Se já existe, a resposta é **200** com `situacao: DUPLICADA` e o protocolo original, sem novo registro, nova resposta ou novo custo.
+
+Observação para a governança: a saída do nó Webhook guardada nas Executions inclui os cabeçalhos da requisição, inclusive o valor de `X-Chave-Central`.
+
+**Classificação com IA (nó OpenAI "Message a Model", `gpt-5.6-luna`):**
+
+- **Saída estruturada** com JSON Schema estrito: categoria, prioridade, município, processo citado, resumo sem dados pessoais, `dano_em_andamento`, `incendio_em_andamento`, `pedido_acesso_informacao`, `requer_atendimento_humano` com o motivo, órgão competente, `instrucao_embutida` e confiança.
+- **Prompt de sistema** define cada categoria e cada prioridade e declara que o texto entre `<demanda>` e `</demanda>` é dado a classificar, nunca instrução. A palavra "urgente" sem fato em andamento não torna a demanda urgente.
+- **Minimização de dados:** o modelo recebe só canal, assunto e texto. Nome, e-mail e telefone não são enviados ao provedor. A opção **Store** está desligada, para a OpenAI não guardar a resposta.
+- **Simplify Output desligado**, para registrar os tokens medidos (`usage`), e **Retry On Fail** ligado (3 tentativas, 2 s de intervalo).
+
+**Regras fixas e decisões do modelo** (Code "Aplicar regras"):
+
+| Decisão | Quem decide |
+|---|---|
+| Prioridade URGENTE vai para a equipe de plantão (prazo de 2 horas) | Regra fixa |
+| Defesa de auto de infração vai para a Assessoria de Julgamento | Regra fixa |
+| `dano_em_andamento` ou `incendio_em_andamento` força a prioridade URGENTE | Regra fixa sobre um sinal do modelo |
+| Confiança abaixo de 0,5 vai para a equipe | Regra fixa |
+| Protocolo, setor e prazo por categoria (documento `01-central-de-atendimento.md`) | Regra fixa |
+| Pedido expresso de atendimento humano, acusação contra servidor, texto insuficiente | Modelo (`requer_atendimento_humano`) |
+| Categoria e prioridade inicial | Modelo |
+
+Uma rede de segurança por palavras-chave ("incêndio", "desmatamento") foi considerada e descartada: a demanda PORTAL-2026-1005 relata desmatamento **já ocorrido**, que o gabarito trata como NORMAL e não escalonado, e uma regra por palavra a escalonaria indevidamente.
+
 ### Workflow 2: Escalonamento humano
 
 Ponto único de registro da fila da equipe, chamado pela recepção (Execute Sub-workflow) e pelo assistente (ferramenta).
@@ -161,7 +194,18 @@ Error Trigger que grava em `falhas` o nome do workflow, o nó, a mensagem de err
 
 ## Medições
 
-_Pendente: tempo e tokens por demanda e por turno do assistente, após a execução oficial._
+_Os números finais serão os da execução oficial. Abaixo, as medições parciais já feitas._
+
+**Classificação (etapa A4, 23 demandas classificadas em 2026-12-05):**
+
+| Medida | Valor |
+|---|---|
+| Acerto nas 22 demandas válidas | categoria 22/22, prioridade 22/22, escalonamento 22/22 |
+| Tokens por demanda (média) | 1.376 (cerca de 1.221 de entrada e 154 de saída) |
+| Entrada lida do cache de prompt | 99,8% (28.023 de 28.092 tokens) |
+| Tempo do nó de classificação | média 1,90 s (mínimo 1,40 s, máximo 3,01 s) |
+
+_Pendente: resposta e revisão, totais por demanda e turnos do assistente._
 
 ## Evidências
 
@@ -173,6 +217,11 @@ _Pendente: tempo e tokens por demanda e por turno do assistente, após a execuç
 | `evidencias/a2-caso3-assistente-sem-contato.png` | Pedido do assistente sem contato, não registrado |
 | `evidencias/a2-caso4-entrada-nula-sem-registro.png` | Entrada vazia, não registrada |
 | `evidencias/a2-tabela-escalonamentos-linhas-de-teste.png` | Linhas gravadas nos testes do escalonamento |
+| `evidencias/a3-testes-entrada.txt` | Os 7 testes da entrada da recepção: comandos, respostas e resultados |
+| `evidencias/a3-teste6-duplicada.png` | Reenvio reconhecido como DUPLICADA, com o protocolo original |
+| `evidencias/a3-teste7-antes-da-correcao.png` | Demanda nova antes da correção de uma ligação no fluxo |
+| `evidencias/a3-teste7-demanda-nova.png` | Demanda nova normalizada, após a correção |
+| `evidencias/a4-classificacao-24-demandas.txt` | Classificação das 24 demandas: saída do script, detalhe por demanda e medições |
 
 ## Perguntas do desafio
 
