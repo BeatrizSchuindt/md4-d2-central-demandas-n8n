@@ -33,3 +33,6 @@ htmlcov/
 # --- Sistema operacional ---
 .DS_Store
 Thumbs.db
+
+# --- Saídas de teste do enviar_demandas.py (o entregável oficial fica na raiz) ---
+exemplos/dados/resultado_envio.json
