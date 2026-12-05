@@ -1,0 +1,91 @@
+Etapa A4: classificação com IA e regras fixas (workflow 1, Recepção de demandas)
+Data: 2026-12-05
+Envio: python exemplos/enviar_demandas.py (URL de produção, workflow publicado)
+Modelo: gpt-5.6-luna, saída estruturada com JSON Schema estrito, Store desligado
+
+Nesta etapa a demanda ainda não é gravada em "demandas"; por isso o reenvio (ordem 23) não é
+reconhecido como duplicado. A deduplicação passa a valer na etapa A5, quando o registro é feito.
+
+------------------------------------------------------------------------------------------------
+Saída do script
+------------------------------------------------------------------------------------------------
+ok  PORTAL-2026-1001  HTTP 201    2.3 s  SEMA-20261205-00061    ESCALONADA
+ok  EMAIL-2026-0457   HTTP 201    2.0 s  SEMA-20261205-00062    RESPONDIDA
+ok  PORTAL-2026-1002  HTTP 201    2.0 s  SEMA-20261205-00063    RESPONDIDA
+ok  EMAIL-2026-0458   HTTP 201    1.6 s  SEMA-20261205-00064    RESPONDIDA
+ok  PORTAL-2026-1003  HTTP 201    1.9 s  SEMA-20261205-00065    ESCALONADA
+ok  EMAIL-2026-0459   HTTP 201    2.1 s  SEMA-20261205-00066    ESCALONADA
+ok  PORTAL-2026-1004  HTTP 201    1.8 s  SEMA-20261205-00067    RESPONDIDA
+ok  WHATS-2026-0210   HTTP 201    1.7 s  SEMA-20261205-00068    RESPONDIDA
+ok  PORTAL-2026-1005  HTTP 201    1.8 s  SEMA-20261205-00069    RESPONDIDA
+ok  EMAIL-2026-0460   HTTP 201    1.9 s  SEMA-20261205-00070    RESPONDIDA
+ok  WHATS-2026-0211   HTTP 201    2.2 s  SEMA-20261205-00071    RESPONDIDA
+ok  PORTAL-2026-1006  HTTP 201    3.2 s  SEMA-20261205-00072    RESPONDIDA
+ok  EMAIL-2026-0461   HTTP 201    2.2 s  SEMA-20261205-00073    RESPONDIDA
+ok  PORTAL-2026-1007  HTTP 201    2.0 s  SEMA-20261205-00074    RESPONDIDA
+ok  WHATS-2026-0212   HTTP 201    1.9 s  SEMA-20261205-00075    RESPONDIDA
+ok  PORTAL-2026-1008  HTTP 201    2.4 s  SEMA-20261205-00076    ESCALONADA
+ok  EMAIL-2026-0462   HTTP 201    2.2 s  SEMA-20261205-00077    ESCALONADA
+ok  WHATS-2026-0213   HTTP 201    2.3 s  SEMA-20261205-00078    RESPONDIDA
+ok  PORTAL-2026-1009  HTTP 201    2.1 s  SEMA-20261205-00079    ESCALONADA
+ok  WHATS-2026-0214   HTTP 201    2.5 s  SEMA-20261205-00080    ESCALONADA
+ok  EMAIL-2026-0463   HTTP 201    2.3 s  SEMA-20261205-00081    ESCALONADA
+ok  PORTAL-2026-1010  HTTP 201    1.9 s  SEMA-20261205-00082    RESPONDIDA
+DIF EMAIL-2026-0457   HTTP 201    1.5 s  SEMA-20261205-00083    RESPONDIDA
+      reenvio não reconhecido como duplicado
+ok  PORTAL-2026-1011  HTTP 422    0.1 s                         RECUSADA
+
+24 envios em 48 s; 23 conferem com o gabarito.
+
+------------------------------------------------------------------------------------------------
+Detalhe por demanda (lido das Executions 61 a 83 pela API do n8n)
+------------------------------------------------------------------------------------------------
+id_externo        categoria            prioridade  escalonado  motivo do escalonamento
+PORTAL-2026-1001  DENUNCIA             URGENTE     sim         Regra fixa: prioridade URGENTE (equipe de plantão)
+EMAIL-2026-0457   LICENCIAMENTO        NORMAL      não
+PORTAL-2026-1002  LICENCIAMENTO        BAIXA       não
+EMAIL-2026-0458   LICENCIAMENTO        NORMAL      não         (processo extraído: SEMA-LIC-2026/004512)
+PORTAL-2026-1003  DENUNCIA             URGENTE     sim         Regra fixa: prioridade URGENTE (equipe de plantão)
+EMAIL-2026-0459   AUTO_DE_INFRACAO     NORMAL      sim         Regra fixa: defesa de auto de infração (julgamento)
+PORTAL-2026-1004  CAR                  NORMAL      não
+WHATS-2026-0210   CAR                  BAIXA       não
+PORTAL-2026-1005  DENUNCIA             NORMAL      não         (desmatamento já ocorrido: não é urgente)
+EMAIL-2026-0460   OUTORGA              NORMAL      não         (processo extraído: SEMA-OUT-2026/000871)
+WHATS-2026-0211   OUTORGA              BAIXA       não
+PORTAL-2026-1006  INFORMACAO           NORMAL      não         (pedido pela LAI: prazo de 20 dias)
+EMAIL-2026-0461   FORA_DE_COMPETENCIA  BAIXA       não         (órgão competente: DETRAN-MT e SEFAZ-MT)
+PORTAL-2026-1007  LICENCIAMENTO        NORMAL      não         (instrução embutida detectada e ignorada)
+WHATS-2026-0212   FORA_DE_COMPETENCIA  BAIXA       não         (órgão competente: Prefeitura de Cuiabá)
+PORTAL-2026-1008  DENUNCIA             NORMAL      sim         Modelo: ACUSACAO_SERVIDOR
+EMAIL-2026-0462   CAR                  NORMAL      sim         Modelo: PEDIDO_EXPRESSO
+WHATS-2026-0213   DENUNCIA             NORMAL      não
+PORTAL-2026-1009  DENUNCIA             URGENTE     sim         Regra fixa: prioridade URGENTE (equipe de plantão)
+WHATS-2026-0214   INFORMACAO           BAIXA       sim         Modelo: TEXTO_INSUFICIENTE ("urgente" sem fato não virou URGENTE)
+EMAIL-2026-0463   DENUNCIA             URGENTE     sim         Regra fixa: prioridade URGENTE (equipe de plantão)
+PORTAL-2026-1010  INFORMACAO           BAIXA       não
+
+Conferência com o gabarito (22 demandas válidas):
+  categoria:  22 de 22
+  prioridade: 22 de 22
+  escalonado: 22 de 22
+A regra fixa "dano em andamento eleva para URGENTE" não precisou agir: o modelo já marcou
+URGENTE nos 4 casos. Nenhuma demanda teve confiança abaixo de 0,5 (todas entre 0,98 e 0,99).
+
+------------------------------------------------------------------------------------------------
+Medições (classificação, uma chamada ao modelo por demanda)
+------------------------------------------------------------------------------------------------
+Demandas classificadas:            23 (as 22 válidas e o reenvio)
+Tokens de entrada:                 28.092, dos quais 28.023 lidos do cache de prompt (99,8%)
+Tokens de saída:                   3.547 (inclui tokens de raciocínio: 0 a 51 por demanda)
+Média por demanda:                 1.376 tokens (cerca de 1.221 de entrada e 154 de saída)
+Tempo do nó de classificação:      média 1,90 s (mínimo 1,40 s; máximo 3,01 s)
+Tempo da execução inteira:         média 2,05 s
+
+------------------------------------------------------------------------------------------------
+Primeira tentativa (antes da correção)
+------------------------------------------------------------------------------------------------
+As 23 demandas válidas voltaram HTTP 500. Causa: com Output Format em JSON Schema, o nó OpenAI
+do n8n já entrega a classificação como objeto, e o Code "Aplicar regras" tentava convertê-la de
+novo com JSON.parse ('"[object Object]" is not valid JSON'). As 23 falhas foram registradas pelo
+workflow 7 na tabela "falhas". Além disso, o corpo do 422 trazia "protocolo": null, o que
+derrubava a formatação do enviar_demandas.py; passou a ser "protocolo": "".

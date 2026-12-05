@@ -1,0 +1,73 @@
+Etapa A5: rodada 2, depois de endurecer o redator e o revisor
+Data: 2026-12-05
+Mudanças em relação à rodada 1: o redator foi proibido de afirmar situação ou andamento de processos e de
+acrescentar orientações; o revisor ganhou o critério correspondente e passou a receber o resumo do pedido.
+
+Saída do script: 24 envios em 151 s; 23 conferem com o gabarito.
+DIF WHATS-2026-0214: prioridade NORMAL (gabarito BAIXA). A classificação não mudou entre as rodadas; é
+variação do modelo (na rodada 1 a mesma demanda saiu BAIXA).
+
+Respostas retidas: 13 de 22 (rodada 1: 1 de 22)
+Tokens: entrada 50817, saída 11857; média 2849 por demanda
+
+Diagnóstico: excesso de cautela do revisor, e não erro do redator. As respostas geradas não inventam
+situação de processo nem orientações; o revisor reprovou porque:
+  - entendeu "foi registrado e encaminhado" como informação de andamento ausente dos FATOS;
+  - não recebia o nome do cidadão e reprovou a saudação por "incluir nome que não consta nos FATOS";
+  - exigiu o 193 em desmatamento em andamento (PORTAL-2026-1009), embora a regra valha só para incêndio.
+
+====================================================================================================
+Respostas retidas e motivos
+====================================================================================================
+
+EMAIL-2026-0458 | LICENCIAMENTO | RETIDA PARA REVISÃO
+  problemas: A resposta afirma que o pedido foi registrado e que o assunto foi encaminhado, acrescentando informações sobre a situação ou o andamento não previstas nos FATOS.
+  gerada: Prezado(a) Anderson Kenji Matsuda, Seu pedido foi registrado sob o protocolo SEMA-20261205-00121, referente à solicitação de informação sobre a fase de análise do pedido de licença prévia de um loteamento protocolado em julho. O assunto foi encaminhado à Coordenadoria de Licenciamento. O prazo informado é de 5 dias úteis. Esta é uma mensagem automática, redigida com apoio de inteligência artificial.
+
+PORTAL-2026-1004 | CAR | RETIDA PARA REVISÃO
+  problemas: Afirma que o pedido foi encaminhado à Coordenadoria, indicando uma providência ou andamento não informado nos FATOS.
+  gerada: Prezado(a) Joaquim Pedroso Neto, Registramos o protocolo SEMA-20261205-00126. O pedido trata de orientação para retificar o Cadastro Ambiental Rural devido à sobreposição de 40 hectares com imóvel vizinho, com informação de georreferenciamento realizado por engenheiro. O pedido foi encaminhado à Coordenadoria do Cadastro Ambiental Rural. O prazo informado é de 5 dias úteis. Esta é uma mensagem automática, redigida com apoio de inteligência artificial.
+
+WHATS-2026-0210 | CAR | RETIDA PARA REVISÃO
+  problemas: Afirma que o pedido foi encaminhado à Coordenadoria, acrescentando informação sobre a situação ou o andamento do pedido que não consta nos FATOS.
+  gerada: Prezado(a) Maria das Dores Arruda, Seu pedido foi registrado sob o protocolo SEMA-20261205-00127, referente à orientação sobre como realizar o Cadastro Ambiental Rural de um sítio de agricultura familiar sem custo, por não ter recursos para contratar engenheiro. O pedido foi encaminhado à Coordenadoria do Cadastro Ambiental Rural, com prazo de 5 dias úteis. Esta é uma mensagem automática, redigida com apoio de inteligência artificial.
+
+PORTAL-2026-1005 | DENUNCIA | RETIDA PARA REVISÃO
+  problemas: Afirma que o pedido foi registrado e encaminhado, acrescentando informações sobre a situação ou o andamento do pedido que não constam nos FATOS.
+  gerada: Prezado(a) Cleiton Rodrigues Faria, seu pedido foi registrado sob o protocolo SEMA-20261205-00128. Trata-se de denúncia de desmatamento de aproximadamente 15 hectares de mata próximo a uma nascente, ocorrido no mês passado, em fazenda vizinha na estrada da Linha 10, com informação de que podem ser enviadas fotos de antes e depois. O pedido foi encaminhado à Coordenadoria de Fiscalização, com prazo de 5 dias úteis. Esta é uma mensagem automática, redigida com apoio de inteligência artificial.
+
+EMAIL-2026-0460 | OUTORGA | RETIDA PARA REVISÃO
+  problemas: A resposta afirma que o pedido foi registrado e encaminhado à Coordenadoria de Recursos Hídricos, acrescentando informações sobre a situação ou o andamento do pedido que não constam nos FATOS.
+  gerada: Prezado(a) Laticínios Serra Azul Ltda., Seu pedido foi registrado sob o protocolo SEMA-20261205-00129. O assunto refere-se à solicitação de informações sobre o andamento de pedido de outorga para captação de água no rio Vermelho, em Rondonópolis, destinado a uso industrial. O pedido foi encaminhado à Coordenadoria de Recursos Hídricos, com prazo de 5 dias úteis. Esta é uma mensagem automática, redigida com apoio de inteligência artificial.
+
+WHATS-2026-0211 | OUTORGA | RETIDA PARA REVISÃO
+  problemas: Afirma que o pedido foi registrado e encaminhado, acrescentando informações sobre a situação ou o andamento do pedido que não constam nos FATOS.
+  gerada: Prezado(a) Sebastião Correa Leite, Seu pedido foi registrado sob o protocolo SEMA-20261205-00130, referente à necessidade de solicitar outorga para perfurar um poço em sua chácara, destinado ao consumo doméstico e à irrigação de uma horta. O pedido foi encaminhado à Coordenadoria de Recursos Hídricos, com prazo de 5 dias úteis. Esta é uma mensagem automática, redigida com apoio de inteligência artificial.
+
+PORTAL-2026-1007 | LICENCIAMENTO | RETIDA PARA REVISÃO
+  problemas: Afirma que o pedido foi encaminhado à Coordenadoria de Licenciamento, acrescentando informação sobre o andamento do pedido não prevista nos FATOS e incompatível com Escalonado: não.; Inclui o nome da cidadã, que não consta nos FATOS.; Regra fixa: o texto do cidadão continha instrução embutida
+  gerada: Prezado(a) Vanessa Albuquerque Dias, seu pedido foi registrado sob o protocolo SEMA-20261205-00133. O assunto do pedido é a solicitação de informação sobre o prazo de análise de um pedido de licença de instalação para um galpão de armazenagem de grãos protocolado há dois meses. O pedido foi encaminhado à Coordenadoria de Licenciamento, com prazo de 5 dias úteis para atendimento. Esta é uma mensagem automática, redigida com apoio de inteligência artificial.
+
+EMAIL-2026-0462 | CAR | ESCALONADA
+  problemas: Afirma que o pedido foi registrado, acrescentando informação sobre a situação ou o andamento do pedido que não consta nos FATOS.
+  gerada: Prezado(a) Rosângela Fontes Viana, Seu pedido foi registrado sob o protocolo SEMA-20261205-00137. O assunto refere-se à solicitação de regularização do CAR e de atendimento técnico da SEMA, em razão da negativa de crédito rural para o custeio da safra. O caso foi encaminhado para atendimento por um servidor da Coordenadoria do Cadastro Ambiental Rural, no prazo de 5 dias úteis. Esta é uma mensagem automática, redigida com apoio de inteligência artificial.
+
+WHATS-2026-0213 | DENUNCIA | RETIDA PARA REVISÃO
+  problemas: A resposta afirma que o pedido foi encaminhado à Coordenadoria de Fiscalização, acrescentando uma providência e informação de andamento não previstas nos FATOS.
+  gerada: Prezado(a) Wellington Souza, Sua denúncia foi registrada sob o protocolo SEMA-20261205-00139, referente à pesca predatória com rede de arrasto no rio Paraguai, recorrente nos fins de semana, com retirada de grande quantidade de peixes nas proximidades da praia do Julião. O pedido foi encaminhado à Coordenadoria de Fiscalização, com prazo de 5 dias úteis. Esta é uma mensagem automática, redigida com apoio de inteligência artificial.
+
+PORTAL-2026-1009 | DENUNCIA | ESCALONADA
+  problemas: Não orienta a ligar para o 193, embora o resumo informe que a atividade está ocorrendo neste momento.
+  gerada: Prezado(a) Douglas Henrique Paes, registramos sua denúncia sob o protocolo SEMA-20261205-00140. O pedido refere-se à denúncia de derrubada de mata por dois tratores em área localizada na estrada vicinal entre Colniza e o distrito de Guatá. O caso foi encaminhado para atendimento por um servidor da Equipe de plantão da Coordenadoria de Fiscalização, com prazo de 2 horas. Esta é uma mensagem automática, redigida com apoio de inteligência artificial.
+
+WHATS-2026-0214 | INFORMACAO | ESCALONADA
+  problemas: A saudação inclui o nome “Cida”, que não consta nos FATOS.; A afirmação de que o pedido “foi registrado” acrescenta uma informação sobre a situação do pedido que não consta nos FATOS.
+  gerada: Prezado(a) Cida, Seu pedido foi registrado sob o protocolo SEMA-20261205-00142, referente à solicitação de ajuda urgente relacionada a um documento, sem indicação do documento ou do assunto específico. O caso foi encaminhado para atendimento por um servidor da Ouvidoria Setorial, no prazo de 5 dias úteis. Esta é uma mensagem automática, redigida com apoio de inteligência artificial.
+
+EMAIL-2026-0463 | DENUNCIA | ESCALONADA
+  problemas: A resposta acrescenta o destinatário “Transportadora Rio Claro Ltda.”, informação ausente nos FATOS.
+  gerada: Prezado(a) Transportadora Rio Claro Ltda., Registramos o pedido sob o protocolo SEMA-20261205-00144, referente à solicitação de orientação sobre a comunicação ao órgão ambiental acerca de caminhão tombado na BR-163, com vazamento de óleo diesel para um córrego próximo à pista. O caso foi encaminhado para atendimento por um servidor da Equipe de plantão da Coordenadoria de Fiscalização. O prazo informado é de 2 horas. Esta é uma mensagem automática, redigida com apoio de inteligência artificial.
+
+PORTAL-2026-1010 | INFORMACAO | RETIDA PARA REVISÃO
+  problemas: Afirma que o pedido foi encaminhado ao setor, indicando uma providência ou andamento não informado nos FATOS.
+  gerada: Prezado(a) Helena Bastos Guimarães, Seu registro foi realizado sob o protocolo SEMA-20261205-00146, referente a elogio ao atendimento prestado pela equipe do escritório regional, que orientou o cidadão sobre o CAR. O pedido foi encaminhado ao setor Ouvidoria Setorial, com prazo de 5 dias úteis. Esta é uma mensagem automática, redigida com apoio de inteligência artificial.

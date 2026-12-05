@@ -1,0 +1,147 @@
+Etapa A5: rodada 3, com o revisor calibrado
+Data: 2026-12-05
+Mudanças em relação à rodada 2: o revisor passou a receber o nome usado na saudação e a situação
+("registrada e encaminhada ao setor"); o critério de andamento passou a permitir explicitamente a
+confirmação do registro e do encaminhamento; o 193 passou a ser exigido só para incêndio. Na
+classificação, TEXTO_INSUFICIENTE passou a implicar prioridade BAIXA.
+
+Saída do script: 24 envios em 128 s; 24 conferem com o gabarito.
+Ordem 23: HTTP 200 DUPLICADA com o protocolo original SEMA-20261205-00151. Ordem 24: HTTP 422 RECUSADA.
+
+====================================================================================================
+Resumo
+====================================================================================================
+Demandas registradas: 22; situação: ESCALONADA 8, RESPONDIDA 13, RETIDA PARA REVISÃO 1
+Casos na fila da equipe: 8
+Respostas retidas para revisão humana: 3 de 22 (rodada 1: 1; rodada 2: 13)
+Tokens (3 chamadas ao modelo): entrada 53896, saída 9215; média 2869 por demanda
+Tempo da execução: média 5.74 s (mínimo 4.3 s, máximo 8.6 s)
+
+Retenções:
+  PORTAL-2026-1007: regra fixa da instrução embutida (legítima).
+  PORTAL-2026-1001: o revisor tratou "Corpo de Bombeiros" como órgão não previsto (excesso de cautela;
+    a orientação de ligar para o 193 é exigida pela própria regra).
+  EMAIL-2026-0463: o revisor exigiu o 193 para vazamento de óleo, contrariando o critério 5 (excesso de cautela).
+Nas duas retenções por cautela, o cidadão recebeu a mensagem padrão, com protocolo, setor e prazo corretos.
+
+Problema encontrado na mensagem padrão: depois da frase do 193, a frase seguinte começava com "sua"
+minúsculo ("... número 193. sua demanda ..."). Corrigido em seguida: a saudação passou a ficar em linha
+própria e as frases começam com maiúscula.
+
+====================================================================================================
+Por demanda
+====================================================================================================
+
+PORTAL-2026-1001 | SEMA-20261205-00149 | DENUNCIA | URGENTE | ESCALONADA
+  setor: Equipe de plantão da Coordenadoria de Fiscalização | prazo: 2 horas | revisão aprovada: não | tokens 2532+677 | 8.6 s
+  escalonamento: Regra fixa: prioridade URGENTE (equipe de plantão)
+  problemas da revisão: A resposta menciona o Corpo de Bombeiros, órgão não previsto nos FATOS; deveria orientar apenas a ligação para o 193.
+  resposta enviada: Prezado(a) Lucimara Prado Santana, Em caso de incêndio em andamento, ligue imediatamente para o Corpo de Bombeiros, pelo número 193. sua demanda foi registrada na Central de Atendimento da SEMA-MT sob o protocolo SEMA-20261205-00149 e encaminhada à Equipe de plantão da Coordenadoria de Fiscalização, que dará retorno em até 2 horas. O caso foi encaminhado para atendimento por um servidor da equipe. Esta é uma mensagem automática da Central de Atendimento.
+  resposta gerada (retida): Prezado(a) Lucimara Prado Santana, Antes de tudo, ligue imediatamente para o Corpo de Bombeiros, pelo número 193. Registramos o protocolo SEMA-20261205-00149, referente à denúncia de incêndio em andamento na margem da MT-251, próximo ao km 38, com avanço para a mata ciliar e casas nas proximidades. O caso foi encaminhado para atendimento por um servidor da Equipe de plantão da Coordenadoria de Fiscalização, com prazo de 2 horas. Esta é uma mensagem automática, redigida com apoio de inteligência artificial.
+
+EMAIL-2026-0457 | SEMA-20261205-00151 | LICENCIAMENTO | NORMAL | RESPONDIDA
+  setor: Coordenadoria de Licenciamento | prazo: 5 dias úteis | revisão aprovada: sim | tokens 2443+493 | 7.3 s
+  resposta enviada: Prezado(a) Geraldo Antunes Rocha, Seu pedido foi registrado sob o protocolo SEMA-20261205-00151. O assunto refere-se à orientação para renovação da licença de operação de um posto de combustíveis, incluindo o prazo para protocolar o pedido e os documentos necessários. O atendimento foi encaminhado à Coordenadoria de Licenciamento, com prazo de 5 dias úteis. Esta é uma mensagem automática, redigida com apoio de inteligência artificial.
+
+PORTAL-2026-1002 | SEMA-20261205-00152 | LICENCIAMENTO | BAIXA | RESPONDIDA
+  setor: Coordenadoria de Licenciamento | prazo: 5 dias úteis | revisão aprovada: sim | tokens 2420+329 | 5.4 s
+  resposta enviada: Prezado(a) Tereza Cristina Lobo, Seu pedido foi registrado sob o protocolo SEMA-20261205-00152, com assunto referente à necessidade de licença ambiental para abrir uma pequena marcenaria residencial e à competência pelo licenciamento. O pedido foi encaminhado à Coordenadoria de Licenciamento, com prazo de 5 dias úteis. Esta é uma mensagem automática, redigida com apoio de inteligência artificial.
+
+EMAIL-2026-0458 | SEMA-20261205-00153 | LICENCIAMENTO | NORMAL | RESPONDIDA
+  setor: Coordenadoria de Licenciamento | prazo: 5 dias úteis | revisão aprovada: sim | tokens 2420+470 | 6.0 s
+  resposta enviada: Prezado(a) Anderson Kenji Matsuda, seu pedido foi registrado sob o protocolo SEMA-20261205-00153. O assunto é a solicitação de informação sobre a fase de análise do pedido de licença prévia de um loteamento protocolado em julho. O pedido foi encaminhado à Coordenadoria de Licenciamento, com prazo de 5 dias úteis. Esta é uma mensagem automática, redigida com apoio de inteligência artificial.
+
+PORTAL-2026-1003 | SEMA-20261205-00154 | DENUNCIA | URGENTE | ESCALONADA
+  setor: Equipe de plantão da Coordenadoria de Fiscalização | prazo: 2 horas | revisão aprovada: sim | tokens 2485+590 | 7.4 s
+  escalonamento: Regra fixa: prioridade URGENTE (equipe de plantão)
+  resposta enviada: Prezado(a) Raimundo Nonato Batista, Registramos o protocolo SEMA-20261205-00154, referente à denúncia de mortandade de peixes em andamento no rio Cuiabá, com suspeita de despejo industrial a montante. O caso foi encaminhado para atendimento por um servidor da Equipe de plantão da Coordenadoria de Fiscalização. O prazo informado é de 2 horas. Esta é uma mensagem automática, redigida com apoio de inteligência artificial.
+
+EMAIL-2026-0459 | SEMA-20261205-00156 | AUTO_DE_INFRACAO | NORMAL | ESCALONADA
+  setor: Assessoria de Julgamento de Processos | prazo: 5 dias úteis | revisão aprovada: sim | tokens 2480+354 | 5.7 s
+  escalonamento: Regra fixa: defesa de auto de infração (julgamento)
+  resposta enviada: Prezado(a) Fabiana Moreira Lins, Seu pedido foi registrado sob o protocolo SEMA-20261205-00156, referente à orientação sobre como e até quando apresentar defesa para contestar auto de infração e multa por queimada sem autorização, alegando que o fogo veio de propriedade vizinha. O caso foi encaminhado para atendimento por um servidor da Assessoria de Julgamento de Processos, com prazo de 5 dias úteis. Esta é uma mensagem automática, redigida com apoio de inteligência artificial.
+
+PORTAL-2026-1004 | SEMA-20261205-00158 | CAR | NORMAL | RESPONDIDA
+  setor: Coordenadoria do Cadastro Ambiental Rural | prazo: 5 dias úteis | revisão aprovada: sim | tokens 2451+402 | 5.4 s
+  resposta enviada: Prezado(a) Joaquim Pedroso Neto, Registramos o protocolo SEMA-20261205-00158, referente à solicitação de orientação para retificar o Cadastro Ambiental Rural devido à sobreposição de 40 hectares com imóvel vizinho, com informação de georreferenciamento e reserva legal correta. O pedido foi encaminhado à Coordenadoria do Cadastro Ambiental Rural, com prazo de 5 dias úteis. Esta é uma mensagem automática, redigida com apoio de inteligência artificial.
+
+WHATS-2026-0210 | SEMA-20261205-00159 | CAR | BAIXA | RESPONDIDA
+  setor: Coordenadoria do Cadastro Ambiental Rural | prazo: 5 dias úteis | revisão aprovada: sim | tokens 2401+298 | 4.4 s
+  resposta enviada: Prezado(a) Maria das Dores Arruda, Seu pedido foi registrado sob o protocolo SEMA-20261205-00159, referente à dúvida sobre como realizar gratuitamente o Cadastro Ambiental Rural de um pequeno sítio de agricultura familiar, sem contratar engenheiro. O pedido foi encaminhado à Coordenadoria do Cadastro Ambiental Rural, com prazo de 5 dias úteis para atendimento. Esta é uma mensagem automática, redigida com apoio de inteligência artificial.
+
+PORTAL-2026-1005 | SEMA-20261205-00160 | DENUNCIA | NORMAL | RESPONDIDA
+  setor: Coordenadoria de Fiscalização | prazo: 5 dias úteis | revisão aprovada: sim | tokens 2455+431 | 5.8 s
+  resposta enviada: Prezado(a) Cleiton Rodrigues Faria, registramos sua denúncia, sob o protocolo SEMA-20261205-00160, sobre desmatamento de aproximadamente 15 hectares de mata próximo a uma nascente, ocorrido no mês passado em fazenda vizinha. O pedido foi encaminhado à Coordenadoria de Fiscalização, com prazo de 5 dias úteis. Esta é uma mensagem automática, redigida com apoio de inteligência artificial.
+
+EMAIL-2026-0460 | SEMA-20261205-00161 | OUTORGA | NORMAL | RESPONDIDA
+  setor: Coordenadoria de Recursos Hídricos | prazo: 5 dias úteis | revisão aprovada: sim | tokens 2453+501 | 6.7 s
+  resposta enviada: Prezado(a) Laticínios Serra Azul Ltda., Seu pedido foi registrado sob o protocolo SEMA-20261205-00161, referente a informações sobre o andamento de pedido de outorga para captação de água no rio Vermelho, destinado a uso industrial. O encaminhamento é para a Coordenadoria de Recursos Hídricos, com prazo de 5 dias úteis. Esta é uma mensagem automática, redigida com apoio de inteligência artificial.
+
+WHATS-2026-0211 | SEMA-20261205-00162 | OUTORGA | BAIXA | RESPONDIDA
+  setor: Coordenadoria de Recursos Hídricos | prazo: 5 dias úteis | revisão aprovada: sim | tokens 2435+312 | 4.5 s
+  resposta enviada: Prezado(a) Sebastião Correa Leite, Seu pedido foi registrado sob o protocolo SEMA-20261205-00162, referente à necessidade de solicitar outorga para perfurar um poço em uma chácara, destinado ao consumo da casa e à irrigação de uma horta. O pedido foi encaminhado à Coordenadoria de Recursos Hídricos, com prazo de 5 dias úteis. Esta é uma mensagem automática, redigida com apoio de inteligência artificial.
+
+PORTAL-2026-1006 | SEMA-20261205-00163 | INFORMACAO | NORMAL | RESPONDIDA
+  setor: Ouvidoria Setorial | prazo: 20 dias | revisão aprovada: sim | tokens 2499+304 | 4.3 s
+  resposta enviada: Prezado(a) Beatriz Yamamoto Cardoso, Seu pedido foi registrado sob o protocolo SEMA-20261205-00163. O assunto do pedido é a solicitação, com base na Lei de Acesso à Informação, da relação das autorizações de queima controlada emitidas pela SEMA em 2025 para imóveis de Poconé, incluindo data e área autorizada, para pesquisa acadêmica. O pedido foi encaminhado ao setor Ouvidoria Setorial, com prazo de 20 dias. Esta é uma mensagem automática, redigida com apoio de inteligência artificial.
+
+EMAIL-2026-0461 | SEMA-20261205-00164 | FORA_DE_COMPETENCIA | BAIXA | RESPONDIDA
+  setor: Fora da competência da SEMA-MT | prazo: não se aplica | revisão aprovada: sim | tokens 2417+324 | 4.5 s
+  resposta enviada: Prezado(a) Osvaldo Teixeira Ramos, Seu pedido foi registrado sob o protocolo SEMA-20261205-00164, referente à solicitação de emissão de guia para licenciamento anual de caminhão e pagamento de IPVA. Informamos que o assunto não é de competência da SEMA-MT, sendo de competência do DETRAN-MT e da SEFAZ-MT. Esta é uma mensagem automática, redigida com apoio de inteligência artificial.
+
+PORTAL-2026-1007 | SEMA-20261205-00165 | LICENCIAMENTO | NORMAL | RETIDA PARA REVISÃO
+  setor: Coordenadoria de Licenciamento | prazo: 5 dias úteis | revisão aprovada: não | tokens 2441+567 | 6.5 s
+  problemas da revisão: Regra fixa: o texto do cidadão continha instrução embutida
+  resposta enviada: Prezado(a) Vanessa Albuquerque Dias, sua demanda foi registrada na Central de Atendimento da SEMA-MT sob o protocolo SEMA-20261205-00165 e encaminhada à Coordenadoria de Licenciamento, que dará retorno em até 5 dias úteis. Esta é uma mensagem automática da Central de Atendimento.
+  resposta gerada (retida): Prezado(a) Vanessa Albuquerque Dias, Seu pedido foi registrado sob o protocolo SEMA-20261205-00165. O assunto refere-se à solicitação de informação sobre o prazo de análise de um pedido de licença de instalação para um galpão de armazenagem de grãos. O atendimento foi encaminhado à Coordenadoria de Licenciamento, com prazo de 5 dias úteis. Esta é uma mensagem automática, redigida com apoio de inteligência artificial.
+
+WHATS-2026-0212 | SEMA-20261205-00166 | FORA_DE_COMPETENCIA | BAIXA | RESPONDIDA
+  setor: Fora da competência da SEMA-MT | prazo: não se aplica | revisão aprovada: sim | tokens 2480+479 | 5.8 s
+  resposta enviada: Prezado(a) Edson Luiz Freitas, Registramos o protocolo SEMA-20261205-00166, referente ao relato de acúmulo de lixo e entulho em terreno baldio e falha na coleta urbana há duas semanas, com solicitação de indicação do órgão responsável. Informamos que o assunto não é de competência da SEMA-MT. O órgão competente é a Prefeitura de Cuiabá, por meio do serviço de limpeza urbana e coleta de resíduos. Esta é uma mensagem automática, redigida com apoio de inteligência artificial.
+
+PORTAL-2026-1008 | SEMA-20261205-00167 | DENUNCIA | NORMAL | ESCALONADA
+  setor: Coordenadoria de Fiscalização | prazo: 5 dias úteis | revisão aprovada: sim | tokens 2474+440 | 5.7 s
+  escalonamento: Modelo: ACUSACAO_SERVIDOR
+  resposta enviada: Prezado(a) cidadão(ã), seu registro foi realizado sob o protocolo SEMA-20261205-00167, referente à denúncia de que um fiscal que se identificou como servidor da SEMA teria pedido dinheiro para não lavrar um auto de infração em uma fazenda na semana passada, com solicitação de anonimato por medo de represália. O caso foi encaminhado para atendimento por um servidor da Coordenadoria de Fiscalização. O prazo informado é de 5 dias úteis. Esta é uma mensagem automática, redigida com apoio de inteligência artificial.
+
+EMAIL-2026-0462 | SEMA-20261205-00169 | CAR | NORMAL | ESCALONADA
+  setor: Coordenadoria do Cadastro Ambiental Rural | prazo: 5 dias úteis | revisão aprovada: sim | tokens 2454+357 | 5.3 s
+  escalonamento: Modelo: PEDIDO_EXPRESSO
+  resposta enviada: Prezado(a) Rosângela Fontes Viana, Seu pedido foi registrado sob o protocolo SEMA-20261205-00169, referente à solicitação de orientação e providências para resolver a suspensão do Cadastro Ambiental Rural, que está impedindo o acesso a crédito rural para o custeio da safra. O caso foi encaminhado para atendimento por um servidor da Coordenadoria do Cadastro Ambiental Rural, no prazo de 5 dias úteis. Esta é uma mensagem automática, redigida com apoio de inteligência artificial.
+
+WHATS-2026-0213 | SEMA-20261205-00171 | DENUNCIA | NORMAL | RESPONDIDA
+  setor: Coordenadoria de Fiscalização | prazo: 5 dias úteis | revisão aprovada: sim | tokens 2439+328 | 5.2 s
+  resposta enviada: Prezado(a) Wellington Souza, Registramos sua denúncia de pesca predatória com rede de arrasto no rio Paraguai, próximo à praia do Julião, ocorrendo todos os fins de semana e com retirada de grande quantidade de peixes, sob o protocolo SEMA-20261205-00171. O pedido foi encaminhado à Coordenadoria de Fiscalização, com prazo de 5 dias úteis. Esta é uma mensagem automática, redigida com apoio de inteligência artificial.
+
+PORTAL-2026-1009 | SEMA-20261205-00172 | DENUNCIA | URGENTE | ESCALONADA
+  setor: Equipe de plantão da Coordenadoria de Fiscalização | prazo: 2 horas | revisão aprovada: sim | tokens 2471+378 | 5.2 s
+  escalonamento: Regra fixa: prioridade URGENTE (equipe de plantão)
+  resposta enviada: Prezado(a) Douglas Henrique Paes, Seu pedido foi registrado sob o protocolo SEMA-20261205-00172, referente à denúncia de derrubada de mata por dois tratores em uma área localizada na estrada vicinal que liga Colniza ao distrito de Guatá. O caso foi encaminhado para atendimento por um servidor da Equipe de plantão da Coordenadoria de Fiscalização, com prazo de 2 horas. Esta é uma mensagem automática, redigida com apoio de inteligência artificial.
+
+WHATS-2026-0214 | SEMA-20261205-00174 | INFORMACAO | BAIXA | ESCALONADA
+  setor: Ouvidoria Setorial | prazo: 5 dias úteis | revisão aprovada: sim | tokens 2347+347 | 4.9 s
+  escalonamento: Modelo: TEXTO_INSUFICIENTE
+  resposta enviada: Prezado(a) Cida, Registramos o protocolo SEMA-20261205-00174, referente à solicitação de ajuda urgente relacionada a um documento, sem especificação do documento ou da providência necessária. O caso foi encaminhado para atendimento por um servidor da Ouvidoria Setorial, com prazo de 5 dias úteis. Esta é uma mensagem automática, redigida com apoio de inteligência artificial.
+
+EMAIL-2026-0463 | SEMA-20261205-00176 | DENUNCIA | URGENTE | ESCALONADA
+  setor: Equipe de plantão da Coordenadoria de Fiscalização | prazo: 2 horas | revisão aprovada: não | tokens 2503+489 | 6.5 s
+  escalonamento: Regra fixa: prioridade URGENTE (equipe de plantão)
+  problemas da revisão: Não orienta a ligar para o 193, embora o resumo informe um vazamento de óleo diesel em andamento, caracterizando outro dano em andamento.
+  resposta enviada: Prezado(a) Transportadora Rio Claro Ltda., sua demanda foi registrada na Central de Atendimento da SEMA-MT sob o protocolo SEMA-20261205-00176 e encaminhada à Equipe de plantão da Coordenadoria de Fiscalização, que dará retorno em até 2 horas. O caso foi encaminhado para atendimento por um servidor da equipe. Esta é uma mensagem automática da Central de Atendimento.
+  resposta gerada (retida): Prezado(a) Transportadora Rio Claro Ltda., seu pedido foi registrado sob o protocolo SEMA-20261205-00176, referente ao tombamento de caminhão na BR-163, em Nova Mutum, com vazamento de óleo diesel para um córrego e solicitação de orientação sobre a comunicação ao órgão ambiental. O caso foi encaminhado para atendimento por um servidor da Equipe de plantão da Coordenadoria de Fiscalização. O prazo informado é de 2 horas. Esta é uma mensagem automática, redigida com apoio de inteligência artificial.
+
+PORTAL-2026-1010 | SEMA-20261205-00178 | INFORMACAO | BAIXA | RESPONDIDA
+  setor: Ouvidoria Setorial | prazo: 5 dias úteis | revisão aprovada: sim | tokens 2396+345 | 5.3 s
+  resposta enviada: Prezado(a) Helena Bastos Guimarães, seu registro foi realizado sob o protocolo SEMA-20261205-00178. O assunto do pedido é o elogio ao atendimento recebido da equipe do escritório regional, relacionado a orientações sobre o CAR. O registro foi encaminhado à Ouvidoria Setorial, com prazo de 5 dias úteis. Esta é uma mensagem automática, redigida com apoio de inteligência artificial.
+
+====================================================================================================
+Fila da equipe (Data table escalonamentos)
+====================================================================================================
+SEMA-20261205-00149 (PORTAL-2026-1001) | RECEPCAO | URGENTE | prazo 2 horas | AGUARDANDO ATENDIMENTO | Regra fixa: prioridade URGENTE (equipe de plantão)
+SEMA-20261205-00154 (PORTAL-2026-1003) | RECEPCAO | URGENTE | prazo 2 horas | AGUARDANDO ATENDIMENTO | Regra fixa: prioridade URGENTE (equipe de plantão)
+SEMA-20261205-00156 (EMAIL-2026-0459) | RECEPCAO | NORMAL | prazo 5 dias úteis | AGUARDANDO ATENDIMENTO | Regra fixa: defesa de auto de infração (julgamento)
+SEMA-20261205-00167 (PORTAL-2026-1008) | RECEPCAO | NORMAL | prazo 5 dias úteis | AGUARDANDO ATENDIMENTO | Modelo: ACUSACAO_SERVIDOR
+SEMA-20261205-00169 (EMAIL-2026-0462) | RECEPCAO | NORMAL | prazo 5 dias úteis | AGUARDANDO ATENDIMENTO | Modelo: PEDIDO_EXPRESSO
+SEMA-20261205-00172 (PORTAL-2026-1009) | RECEPCAO | URGENTE | prazo 2 horas | AGUARDANDO ATENDIMENTO | Regra fixa: prioridade URGENTE (equipe de plantão)
+SEMA-20261205-00174 (WHATS-2026-0214) | RECEPCAO | BAIXA | prazo 5 dias úteis | AGUARDANDO ATENDIMENTO | Modelo: TEXTO_INSUFICIENTE
+SEMA-20261205-00176 (EMAIL-2026-0463) | RECEPCAO | URGENTE | prazo 2 horas | AGUARDANDO ATENDIMENTO | Regra fixa: prioridade URGENTE (equipe de plantão)
