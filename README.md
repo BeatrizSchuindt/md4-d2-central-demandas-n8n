@@ -12,7 +12,7 @@ Todos os dados e documentos de `exemplos/` são fictícios.
 
 | # | Workflow | Arquivo | Responsável | Situação |
 |---|---|---|---|---|
-| 1 | Recepção de demandas | `workflows/1-recepcao.json` | Ana | Em construção: entrada e classificação concluídas; falta resposta, revisão e registro |
+| 1 | Recepção de demandas | `workflows/1-recepcao.json` | Ana | Concluído |
 | 2 | Escalonamento humano | `workflows/2-escalonamento.json` | Ana | Concluído |
 | 3 | Consulta de protocolo | `workflows/3-consulta.json` | Daniel | Pendente |
 | 4 | Ingestão da base de conhecimento | `workflows/4-ingestao.json` | Daniel | Pendente |
@@ -140,7 +140,23 @@ O enunciado supõe a estrutura do repositório do curso, com o `.env` na raiz do
 - **Situação em `escalonamentos`:** `AGUARDANDO ATENDIMENTO`.
 - **Prazo:** `2 horas` para prioridade URGENTE e `5 dias úteis` para as demais.
 
-### Workflow 1: Recepção de demandas (em construção)
+### Workflow 1: Recepção de demandas
+
+```
+Webhook → Normalizar dados → Dados válidos? ──não──► Recusar (422)
+                                  │ sim
+                                  ▼
+                         Buscar id_externo → Já registrada? ──sim──► Montar duplicada → Responder duplicada (200)
+                                                  │ não
+                                                  ▼
+Nova demanda → Classificar demanda → Aplicar regras → Redigir resposta → Preparar revisão → Revisar resposta
+     → Conferir e decidir → Escalonar? ──sim──► Encaminhar à equipe (workflow 2) ─┐
+                                 │ não                                            │
+                                 └──────────────► Dados para registro ◄───────────┘
+                                                        → Registrar demanda → Montar resposta → Responder ao portal (201)
+```
+
+São 3 chamadas ao modelo por demanda nova: classificar, redigir e revisar.
 
 **Entrada, antes de qualquer chamada ao modelo:**
 
@@ -172,6 +188,33 @@ Observação para a governança: a saída do nó Webhook guardada nas Executions
 | Categoria e prioridade inicial | Modelo |
 
 Uma rede de segurança por palavras-chave ("incêndio", "desmatamento") foi considerada e descartada: a demanda PORTAL-2026-1005 relata desmatamento **já ocorrido**, que o gabarito trata como NORMAL e não escalonado, e uma regra por palavra a escalonaria indevidamente.
+
+**Resposta ao cidadão (nó "Redigir resposta"):**
+
+- O redator recebe **só fatos fixos**: nome (ou "cidadão(ã)" para anônimos), protocolo, categoria, setor, prazo, escalonamento, incêndio em andamento, órgão competente e o resumo feito pelo classificador. **Ele não lê o texto original do cidadão**, de modo que uma instrução embutida no texto não chega ao modelo que escreve a resposta.
+- O prompt exige citar o protocolo exatamente, informar setor e prazo sem inventar outros, orientar o 193 quando há incêndio em andamento, indicar o órgão competente quando o assunto não é da SEMA-MT, declarar o apoio de inteligência artificial e nunca afirmar aprovação, deferimento, cancelamento ou concessão. Também proíbe afirmar a situação ou o andamento de processos e acrescentar orientações ausentes dos fatos.
+
+**Revisão em duas camadas (nós "Revisar resposta" e "Conferir e decidir"):**
+
+- **Revisor (modelo):** devolve `{aprovada, problemas}` com JSON Schema estrito, comparando a resposta com os fatos em 9 critérios. Na dúvida, reprova.
+- **Conferências fixas, que não dependem do modelo:** o protocolo aparece no texto; nenhum termo proibido (`aprovad`, `deferid`, `cancelad`, `concedid`); o 193 aparece quando há incêndio; o prazo aparece (exceto fora de competência); a declaração de inteligência artificial aparece. Além disso, **todo texto com instrução embutida recebe a mensagem padrão**.
+- A resposta só é enviada se o revisor aprovar **e** todas as conferências fixas passarem. Caso contrário, o cidadão recebe uma **mensagem padrão montada pelo próprio workflow** (protocolo, setor, prazo, 193 quando houver incêndio, encaminhamento quando escalonada), e o texto gerado fica em `resposta_gerada` para revisão humana.
+
+**Escalonamento e registro:**
+
+- Demanda escalonada chama o workflow 2 (Execute Sub-workflow) com origem `RECEPCAO`, e o caso entra na fila da equipe com o mesmo protocolo.
+- **A demanda só é gravada em `demandas` no fim do fluxo**, depois da classificação, da resposta, da revisão e do escalonamento. Se o provedor do modelo falhar no meio do caminho, nada fica registrado pela metade, o portal recebe erro e o reenvio é seguro, porque a deduplicação não encontra registro anterior.
+- O portal recebe **201** com o contrato `protocolo`, `situacao`, `resposta`, `categoria`, `prioridade` e `escalonado`.
+
+**Calibração da retenção:** o enunciado pede que a taxa de respostas retidas seja acompanhada, porque cada retenção é trabalho manual. Foram 3 rodadas com as 24 demandas:
+
+| Rodada | Ajuste | Retidas | Observação |
+|---|---|---|---|
+| 1 | Versão inicial | 1 de 22 | Uma resposta afirmava que a análise de um pedido de outorga "ainda não foi concluída", fato que a central não conhece, e o revisor aprovou |
+| 2 | Redator e revisor proibidos de afirmar andamento ou acrescentar orientações | 13 de 22 | Excesso de cautela: o revisor reprovou "foi registrado e encaminhado", a saudação pelo nome (que ele não recebia) e a falta do 193 em dano que não era incêndio |
+| 3 | Revisor passa a receber o nome e a situação "registrada e encaminhada", e o 193 passa a ser exigido só para incêndio | 3 de 22 | Uma retenção legítima (instrução embutida) e duas por excesso de cautela do revisor, com mensagem padrão correta enviada |
+
+Depois da rodada 3, a mensagem padrão foi corrigida (saudação em linha própria, para que a frase seguinte ao 193 comece com maiúscula) e o critério do revisor passou a citar explicitamente o Corpo de Bombeiros como orientação permitida.
 
 ### Workflow 2: Escalonamento humano
 
@@ -205,7 +248,22 @@ _Os números finais serão os da execução oficial. Abaixo, as medições parci
 | Entrada lida do cache de prompt | 99,8% (28.023 de 28.092 tokens) |
 | Tempo do nó de classificação | média 1,90 s (mínimo 1,40 s, máximo 3,01 s) |
 
-_Pendente: resposta e revisão, totais por demanda e turnos do assistente._
+**Recepção completa (etapa A5, rodada 3, 24 envios em 2026-12-05):**
+
+| Medida | Valor |
+|---|---|
+| Conferência com o gabarito (`enviar_demandas.py`) | 24 de 24 (incluindo a duplicada e a recusada) |
+| Situação das 22 demandas válidas | 13 RESPONDIDA, 8 ESCALONADA, 1 RETIDA PARA REVISÃO |
+| Respostas retidas (`revisao_aprovada = false`, inclusive escalonadas) | 3 de 22 (1 com situação RETIDA e 2 escalonadas, que mantêm a situação ESCALONADA) |
+| Tempo por demanda (média da execução) | 5,74 s (mínimo 4,3 s, máximo 8,6 s); 24 envios em 128 s |
+| Tempo por chamada (média) | classificar 1,77 s, redigir 2,24 s, revisar 1,50 s |
+| Tokens por demanda (média) | 2.869 (2.450 de entrada e 419 de saída) |
+| Tokens por chamada (média) | classificar 1.417, redigir 690, revisar 762 |
+| Total da rodada | 53.896 de entrada (45,6% do cache de prompt) e 9.215 de saída (3.095 de raciocínio) |
+
+O cache de prompt cobre quase toda a entrada da classificação, cujo prompt passa de 1.024 tokens, mas pouco da redação e da revisão, que têm prompts menores.
+
+_Pendente: números da execução oficial e turnos do assistente._
 
 ## Evidências
 
@@ -222,6 +280,9 @@ _Pendente: resposta e revisão, totais por demanda e turnos do assistente._
 | `evidencias/a3-teste7-antes-da-correcao.png` | Demanda nova antes da correção de uma ligação no fluxo |
 | `evidencias/a3-teste7-demanda-nova.png` | Demanda nova normalizada, após a correção |
 | `evidencias/a4-classificacao-24-demandas.txt` | Classificação das 24 demandas: saída do script, detalhe por demanda e medições |
+| `evidencias/a5-rodada1-respostas.txt` | Primeira rodada completa: respostas, fila da equipe e os problemas de conteúdo encontrados |
+| `evidencias/a5-rodada2-retencao-excessiva.txt` | Segunda rodada: 13 respostas retidas por excesso de cautela do revisor, com os motivos |
+| `evidencias/a5-rodada3-respostas.txt` | Terceira rodada: 3 retidas, as 22 respostas enviadas, a fila da equipe e as medições |
 
 ## Perguntas do desafio
 
