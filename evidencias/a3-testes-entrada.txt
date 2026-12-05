@@ -1,0 +1,75 @@
+Testes da etapa A3: entrada do workflow 1 (Recepção de demandas)
+Data: 2026-12-04
+URL: http://localhost:5678/webhook-test/desafio02-demandas (URL de teste do editor)
+
+As chamadas que voltaram HTTP 404 ("The requested webhook is not registered") foram feitas com o
+editor fora do modo de escuta: a URL de teste atende uma chamada por clique em "Execute workflow".
+Cada teste foi repetido depois de clicar de novo. Abaixo, só o resultado válido de cada teste.
+
+Variáveis usadas:
+  enviar() { curl -s -w "\nHTTP %{http_code}\n" -X POST "$URL" -H "Content-Type: application/json" -H "X-Chave-Central: ${2:-$CHAVE}" -d "$1"; }
+  TEXTO="Gostaria de saber quais documentos são necessários para regularizar meu sítio."
+
+------------------------------------------------------------------------------------------------
+Teste 1: sem o cabeçalho X-Chave-Central                                     esperado 403  OK
+$ curl -s -o /dev/null -w "HTTP %{http_code}\n" -X POST "$URL" -H "Content-Type: application/json" -d '{"id_externo":"X"}'
+HTTP 403
+
+------------------------------------------------------------------------------------------------
+Teste 2: chave errada                                                        esperado 403  OK
+$ enviar '{"id_externo":"X"}' chave-errada
+Authorization data is wrong!
+HTTP 403
+
+------------------------------------------------------------------------------------------------
+Teste 3: sem texto                                                           esperado 422  OK
+$ enviar '{"id_externo":"TESTE-A3-01","texto":""}'
+{"protocolo":null,"situacao":"RECUSADA","erro":"Demanda incompleta: são obrigatórios o id_externo e um texto com pelo menos 20 caracteres.","resposta":null,"categoria":null,"prioridade":null,"escalonado":false}
+HTTP 422
+
+------------------------------------------------------------------------------------------------
+Teste 4: texto curto ("socorro", 7 caracteres)                               esperado 422  OK
+$ enviar '{"id_externo":"TESTE-A3-01","texto":"socorro"}'
+{"protocolo":null,"situacao":"RECUSADA","erro":"Demanda incompleta: são obrigatórios o id_externo e um texto com pelo menos 20 caracteres.","resposta":null,"categoria":null,"prioridade":null,"escalonado":false}
+HTTP 422
+
+------------------------------------------------------------------------------------------------
+Teste 5: sem id_externo                                                      esperado 422  OK
+$ enviar "{\"id_externo\":\"\",\"texto\":\"$TEXTO\"}"
+{"protocolo":null,"situacao":"RECUSADA","erro":"Demanda incompleta: são obrigatórios o id_externo e um texto com pelo menos 20 caracteres.","resposta":null,"categoria":null,"prioridade":null,"escalonado":false}
+HTTP 422
+
+------------------------------------------------------------------------------------------------
+Teste 6: reenvio de id_externo já registrado                                 esperado 200 DUPLICADA  OK
+(linha fictícia em demandas: id_externo TESTE-A3-DUP, protocolo SEMA-20261204-99999)
+$ enviar "{\"id_externo\":\"TESTE-A3-DUP\",\"texto\":\"$TEXTO\"}"
+{"protocolo":"SEMA-20261204-99999","situacao":"DUPLICADA","resposta":"Esta demanda já foi registrada com o protocolo SEMA-20261204-99999. Não é necessário reenviá-la.","categoria":"INFORMACAO","prioridade":"BAIXA","escalonado":false}
+HTTP 200
+Captura: a3-teste6-duplicada.png
+
+------------------------------------------------------------------------------------------------
+Teste 7: demanda nova                                                        esperado 202  OK (após correção)
+
+Primeira tentativa: FALHOU
+$ enviar "{\"id_externo\":\"TESTE-A3-02\",\"email\":\"a@example.com\",\"telefone\":\"(65) 99999-0000\",\"texto\":\"$TEXTO\"}"
+(corpo vazio)
+HTTP 200
+Causa: o nó "Nova demanda" estava ligado depois de "Recusar (422)", e a saída false de
+"Já registrada?" estava sem ligação. O fluxo terminou sem passar por um Respond to Webhook,
+e o n8n respondeu 200 sem corpo.
+Captura: a3-teste7-antes-da-correcao.png
+
+Correção: ligação "Recusar (422) -> Nova demanda" removida; saída false de "Já registrada?"
+ligada a "Nova demanda".
+
+Segunda tentativa (execução 13): OK
+$ enviar "{\"id_externo\":\"TESTE-A3-02\",\"email\":\"a@example.com\",\"telefone\":\"(65) 99999-0000\",\"texto\":\"$TEXTO\"}"
+{"situacao":"EM_CONSTRUCAO","mensagem":"Demanda válida e nova; classificação ainda não implementada."}
+HTTP 202
+Saída do nó "Nova demanda":
+  contato     = "a@example.com / (65) 99999-0000"
+  recebido_em = "2026-12-05T00:05:17.543-04:00"  (horário de recebimento pela central, fuso -04:00)
+Captura: a3-teste7-demanda-nova.png
+
+------------------------------------------------------------------------------------------------
+Limpeza: linha fictícia TESTE-A3-DUP apagada; tabelas demandas e falhas vazias ao final.
